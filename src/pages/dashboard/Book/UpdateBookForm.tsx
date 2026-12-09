@@ -170,8 +170,9 @@ const UpdateBookForm: React.FC = () => {
                 data.append(key, value instanceof File ? value : String(value));
             }
         });
-        // Only touch json_data when the landing page is on, or to save it being switched off
-        if (landingPage.enabled || book?.json_data) data.append("json_data", JSON.stringify(landingPage));
+        // Only touch json_data when the landing page is on, to save it being switched off,
+        // or to save "Live on kcglobed.com" being switched off (the switch is stored in json_data)
+        if (landingPage.enabled || book?.json_data || !landingPage.live) data.append("json_data", JSON.stringify(landingPage));
         if (previewImage && previewImage.isNew && previewImage.file) {
             data.append("perview_image", previewImage.file);
         } else {
