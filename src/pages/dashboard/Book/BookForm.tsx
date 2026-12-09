@@ -186,7 +186,8 @@ const BookForm: React.FC<BookFormProps> = () => {
             data.append("perview_image", previewImage.file);
         }
         // Books without the landing page design are saved exactly as before
-        if (landingPage.enabled) data.append("json_data", JSON.stringify(landingPage));
+        // "Live on kcglobed.com" switched off is also stored in json_data
+        if (landingPage.enabled || !landingPage.live) data.append("json_data", JSON.stringify(landingPage));
 
         try {
             const res: any = await dispatch(uploadNewBook(data)).unwrap();

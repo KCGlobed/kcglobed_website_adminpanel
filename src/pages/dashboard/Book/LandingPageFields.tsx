@@ -210,7 +210,9 @@ const LandingPageFields: React.FC<LandingPageFieldsProps> = ({ value, onChange, 
             showAlert("Paste a JSON object (starting with {).", "error");
             return;
         }
-        onChange(parseLandingPage(parsed));
+        // Pasted content without a "live" key keeps the current "Live on kcglobed.com" choice
+        const imported = parseLandingPage(parsed);
+        onChange(prev => ({ ...imported, live: "live" in parsed ? imported.live : prev.live }));
         setImportOpen(false);
         setImportText("");
         showAlert("Landing page content imported. Check it below, then save the book.", "success");
@@ -298,6 +300,20 @@ const LandingPageFields: React.FC<LandingPageFieldsProps> = ({ value, onChange, 
                         className="h-5 w-5 text-blue-600 border-gray-300 rounded"
                     />
                 </label>
+            </div>
+
+            {/* Works with or without the landing page design: hides the book on kcglobed.com only */}
+            <div className="max-w-md">
+                <label className="block text-sm font-medium text-gray-700 mb-1">Live on kcglobed.com</label>
+                <select
+                    name="live"
+                    value={value.live ? "1" : "0"}
+                    onChange={e => onChange(prev => ({ ...prev, live: e.target.value === "1" }))}
+                    className={inputClass}
+                >
+                    <option value="1">Yes: show on kcglobed.com and web.kcglobed.com</option>
+                    <option value="0">No: show only on web.kcglobed.com</option>
+                </select>
             </div>
 
             <div>

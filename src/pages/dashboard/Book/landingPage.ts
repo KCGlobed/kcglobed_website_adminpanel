@@ -48,6 +48,9 @@ export const defaultAuthor = (): LandingAuthor => ({
 
 export interface LandingPage {
     enabled: boolean;
+    // Live on kcglobed.com: false hides the book on kcglobed.com (book lists and its page),
+    // while web.kcglobed.com still shows it. Missing in older saves = live.
+    live: boolean;
     meta_title: string;
     meta_description: string;
     short_name: string;
@@ -91,6 +94,7 @@ export interface LandingPage {
 
 export const emptyLandingPage = (): LandingPage => ({
     enabled: false,
+    live: true,
     meta_title: "",
     meta_description: "",
     short_name: "",
@@ -122,6 +126,7 @@ export const emptyLandingPage = (): LandingPage => ({
 // Images are left empty because every book needs its own.
 export const sampleLandingPage = (): LandingPage => ({
     enabled: true,
+    live: true,
     meta_title: "ACCA Audit & Assurance Study Book | KC GlobEd",
     meta_description:
         "Build a stronger understanding of auditing concepts with a dedicated study resource for focused learning, effective revision and ACCA exam preparation.",
@@ -239,6 +244,7 @@ export const sampleLandingPage = (): LandingPage => ({
 // (and stay hidden on the website) instead of picking up the defaults meant for a new book.
 const blankLandingPage = (): LandingPage => ({
     enabled: false,
+    live: true,
     meta_title: "",
     meta_description: "",
     short_name: "",
