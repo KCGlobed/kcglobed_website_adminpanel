@@ -1,7 +1,8 @@
 // Content for the book landing page design on the website (/book/<id>/<slug>).
 // Sent to the API as the `json_data` field of a book.
-// Price, stock, ISBN, pages, language, publisher and author are NOT part of it:
-// the website reads those from the normal book fields.
+// Price, stock, language and publisher are NOT part of it: the website reads those from the
+// normal book fields. ISBN and pages also come from the book fields, unless `books` lists
+// the books of a bundle (one ISBN and page count each).
 
 export interface TitleText {
     title: string;
@@ -11,6 +12,13 @@ export interface TitleText {
 export interface PagePreview {
     image: string;
     caption: string;
+}
+
+// One book of a bundle, shown in the ISBN and pages lines of the website
+export interface BundleBook {
+    name: string;
+    isbn: string;
+    pages: string;
 }
 
 export interface FaqItem {
@@ -88,6 +96,8 @@ export interface LandingPage {
     author: LandingAuthor;
     what_you_get: { heading: string; items: string[] };
     details: { heading: string; summary: string; image: string };
+    // Empty for a single book: the website uses the ISBN and Pages fields above
+    books: BundleBook[];
     faq: FaqItem[];
     final: { heading: string; text: string };
 }
@@ -118,6 +128,7 @@ export const emptyLandingPage = (): LandingPage => ({
     author: defaultAuthor(),
     what_you_get: { heading: "", items: [""] },
     details: { heading: "", summary: "", image: "" },
+    books: [],
     faq: [{ question: "", answer: "" }],
     final: { heading: "Ready to Take the Next Step in Your Preparation?", text: "" },
 });
@@ -222,6 +233,7 @@ export const sampleLandingPage = (): LandingPage => ({
         ],
     },
     details: { heading: "ACCA Audit & Assurance", summary: "376-page subject resource", image: "" },
+    books: [],
     faq: [
         {
             question: "Is this ACCA Audit & Assurance Book suitable for self-study?",
@@ -258,6 +270,7 @@ const blankLandingPage = (): LandingPage => ({
     author: { name: "", image: "", heading: "", credentials: "", highlights: [], bio: "" },
     what_you_get: { heading: "", items: [] },
     details: { heading: "", summary: "", image: "" },
+    books: [],
     faq: [],
     final: { heading: "", text: "" },
 });
@@ -283,6 +296,11 @@ export function parseLandingPage(raw: unknown): LandingPage {
         }
     }
     if (!Array.isArray(merged.faq)) merged.faq = base.faq;
+    // Pages may be saved as a number; the form edits them as text
+    merged.books = (Array.isArray(merged.books) ? merged.books : []).map((book) => {
+        const b = (book ?? {}) as Record<string, unknown>;
+        return { name: String(b.name ?? ""), isbn: String(b.isbn ?? ""), pages: b.pages == null ? "" : String(b.pages) };
+    });
     // Books saved before the author section existed show the profile the website already uses
     if (!saved.author || typeof saved.author !== "object") merged.author = defaultAuthor();
     const author = merged.author as { highlights: unknown };

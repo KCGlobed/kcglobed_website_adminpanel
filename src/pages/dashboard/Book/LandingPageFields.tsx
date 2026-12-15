@@ -2,7 +2,7 @@ import React, { useRef, useState } from "react";
 import { uploadLandingImage } from "../../../services/book";
 import { useAlert } from "../../../context/AlertContext";
 import { emptyLandingPage, parseLandingPage, sampleLandingPage } from "./landingPage";
-import type { FaqItem, LandingPage, PagePreview, TitleText } from "./landingPage";
+import type { BundleBook, FaqItem, LandingPage, PagePreview, TitleText } from "./landingPage";
 
 // Book landing page editor, shared by the create and update book forms.
 // Sections follow the order of the page on the website.
@@ -252,7 +252,7 @@ const LandingPageFields: React.FC<LandingPageFieldsProps> = ({ value, onChange, 
         },
     });
 
-    const { hero, preparation, chapters, why, journey, inside, audience, author, what_you_get, details, faq, final } = value;
+    const { hero, preparation, chapters, why, journey, inside, audience, author, what_you_get, details, books, faq, final } = value;
 
     const addPagePreviews = async (files: FileList) => {
         const list = Array.from(files);
@@ -278,6 +278,9 @@ const LandingPageFields: React.FC<LandingPageFieldsProps> = ({ value, onChange, 
             inside: { ...prev.inside, pages: prev.inside.pages.map((p, j) => (j === i ? { ...p, ...part } : p)) },
         }));
 
+    const editBook = (i: number, part: Partial<BundleBook>) =>
+        onChange(prev => ({ ...prev, books: prev.books.map((b, j) => (j === i ? { ...b, ...part } : b)) }));
+
     const editFaq = (i: number, part: Partial<FaqItem>) =>
         onChange(prev => ({ ...prev, faq: prev.faq.map((f, j) => (j === i ? { ...f, ...part } : f)) }));
 
@@ -288,7 +291,7 @@ const LandingPageFields: React.FC<LandingPageFieldsProps> = ({ value, onChange, 
                     <h2 className="text-lg font-semibold text-gray-700">Landing Page (Website Design)</h2>
                     <p className="text-sm text-gray-500 max-w-2xl">
                         Turn this on to show the book with the landing page design, like the ACCA Audit &amp; Assurance book page.
-                        Price, stock, ISBN, pages, language, publisher and author are taken from the fields above.
+                        Price, stock, language and publisher are taken from the fields above. ISBN and pages too, unless a bundle lists its books in section 10.
                     </p>
                 </div>
                 <label className="flex items-center gap-3 cursor-pointer">
@@ -405,7 +408,7 @@ const LandingPageFields: React.FC<LandingPageFieldsProps> = ({ value, onChange, 
                         </div>
                         <Field label="Paragraph (right)" textarea value={preparation.focus_lead} onChange={v => patch("preparation", { focus_lead: v })} />
                         <p className="text-xs text-gray-500 bg-white border border-gray-200 rounded p-2">
-                            The info bar after this section (Written by, Book, Pages · Language, ISBN) is filled automatically from the book details.
+                            The info bar after this section (Written by, Book, Pages · Language, ISBN) is filled automatically: ISBN and pages from the book details, or from the bundle books in section 10.
                         </p>
                     </Section>
 
@@ -549,7 +552,7 @@ const LandingPageFields: React.FC<LandingPageFieldsProps> = ({ value, onChange, 
                         <StringList label="Items" items={what_you_get.items} onChange={items => patch("what_you_get", { items })} placeholder="e.g. 376-page book" addLabel="Add item" />
                     </Section>
 
-                    <Section number={10} title="Product details" hint="Product photo next to a price card. Publisher, pages, language and ISBN are filled automatically.">
+                    <Section number={10} title="Product details" hint="Product photo next to a price card. Publisher and language are filled automatically; ISBN and pages too, unless bundle books are listed.">
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                             <Field label="Heading" value={details.heading} onChange={v => patch("details", { heading: v })} placeholder="ACCA Audit & Assurance" />
                             <Field label="Line above the price" value={details.summary} onChange={v => patch("details", { summary: v })} placeholder="376-page subject resource" />
@@ -559,6 +562,37 @@ const LandingPageFields: React.FC<LandingPageFieldsProps> = ({ value, onChange, 
                             hint="Square photo of the book (about 1200 × 1200 px)."
                             {...imageProps("details", details.image, url => patch("details", { image: url }))}
                         />
+                        <div>
+                            <label className="block text-sm font-medium text-gray-700 mb-1">Books in this bundle (ISBN and pages)</label>
+                            <p className="text-xs text-gray-500 mb-2">
+                                Only for a bundle: add one row per book. The page then shows every ISBN and the total pages.
+                                Leave empty for a single book: the ISBN and Pages fields above are used.
+                            </p>
+                            <div className="space-y-2">
+                                {books.map((book, i) => (
+                                    <div key={i} className="flex items-center gap-2">
+                                        <span className="w-6 text-xs text-gray-500 text-right">{i + 1}.</span>
+                                        <input value={book.name} onChange={e => editBook(i, { name: e.target.value })} placeholder="Book, e.g. ACCA FR" className={inputClass} />
+                                        <input value={book.isbn} onChange={e => editBook(i, { isbn: e.target.value })} placeholder="ISBN, e.g. 978-93-5759-351-9" className={inputClass} />
+                                        <input
+                                            type="number"
+                                            min={0}
+                                            value={book.pages}
+                                            onChange={e => editBook(i, { pages: e.target.value })}
+                                            placeholder="Pages"
+                                            className={`${inputClass} max-w-[120px]`}
+                                        />
+                                        <RowButtons
+                                            index={i}
+                                            length={books.length}
+                                            onMove={to => onChange(prev => ({ ...prev, books: moveItem(prev.books, i, to) }))}
+                                            onRemove={() => onChange(prev => ({ ...prev, books: prev.books.filter((_, j) => j !== i) }))}
+                                        />
+                                    </div>
+                                ))}
+                            </div>
+                            <button type="button" className={addButton} onClick={() => onChange(prev => ({ ...prev, books: [...prev.books, { name: "", isbn: "", pages: "" }] }))}>+ Add book</button>
+                        </div>
                     </Section>
 
                     <Section number={11} title="FAQ" hint="Questions and answers.">
